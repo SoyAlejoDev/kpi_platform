@@ -1,0 +1,136 @@
+services:
+  # Base de Datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: kpi-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-kpi_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kpi_pass}
+      POSTGRES_DB: ${DB_NAME:-kpi_platform}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    networks:
+      - kpi-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-kpi_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Backend (Node.js + Express + TypeScript)
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: kpi-api
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${API_PORT:-3000}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-kpi_user}
+      DB_PASSWORD: ${DB_PASSWORD:-kpi_pass}
+      DB_NAME: ${DB_NAME:-kpi_platform}
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      JWT_EXPIRES_IN: 15m
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:-your-refresh-secret-change-in-production}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - kpi-network
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # ETL Pipeline (Python + Pandas)
+  etl:
+    build:
+      context: ./etl
+      dockerfile: Dockerfile
+    container_name: kpi-etl
+    environment:
+      DB_CONNECTION_STRING: postgresql://${DB_USER:-kpi_user}:${DB_PASSWORD:-kpi_pass}@postgres:5432/${DB_NAME:-kpi_platform}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ETL_BATCH_SIZE: ${ETL_BATCH_SIZE:-1000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - kpi-network
+    volumes:
+      - ./etl:/app
+      - ./data:/data
+      - ./logs:/logs
+
+  # Frontend (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kpi-frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api/v1}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - api
+    networks:
+      - kpi-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  # Metabase (BI Tool)
+  metabase:
+    image: metabase/metabase:latest
+    container_name: kpi-metabase
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: ${DB_NAME:-kpi_platform}
+      MB_DB_USER: ${DB_USER:-kpi_user}
+      MB_DB_PASSWORD: ${DB_PASSWORD:-kpi_pass}
+      MB_DB_HOST: postgres
+      MB_DB_PORT: 5432
+    ports:
+      - "${METABASE_PORT:-3001}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - kpi-network
+    volumes:
+      - metabase_data:/metabase-data
+
+  # Nginx (Reverse Proxy - Opcional)
+  # Descomenta si quieres usar nginx como reverse proxy
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: kpi-nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #   depends_on:
+  #     - api
+  #     - frontend
+  #   networks:
+  #     - kpi-network
+
+networks:
+  kpi-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  metabase_data:
+    driver: local
