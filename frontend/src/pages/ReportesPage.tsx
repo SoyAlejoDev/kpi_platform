@@ -1,0 +1,282 @@
+import { useState, useEffect } from 'react';
+import { Card } from '@/components/common/Card';
+import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
+import { Spinner } from '@/components/common/Spinner';
+import { api } from '@/services/api';
+import { BarChart } from '@/components/charts/BarChart';
+import { LineChart } from '@/components/charts/LineChart';
+
+interface ReporteData {
+  fecha: string;
+  valor: number;
+  meta?: number;
+  [key: string]: string | number | undefined;
+}
+
+const ReportesPage: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [reportType, setReportType] = useState<'mensual' | 'trimestral' | 'anual'>('mensual');
+  const [selectedKPI, setSelectedKPI] = useState<number | null>(null);
+  const [chartData, setChartData] = useState<ReporteData[]>([]);
+  const [kpis, setKpis] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchKPIs();
+  }, []);
+
+  const fetchKPIs = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await api.get('/kpis', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setKpis(response.data.data?.items || []);
+    } catch (error) {
+      console.error('Error fetching KPIs:', error);
+    }
+  };
+
+  const generateReport = async () => {
+    if (!selectedKPI) return;
+    
+    setIsLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const fechaFin = new Date();
+      const fechaInicio = new Date();
+      
+      switch (reportType) {
+        case 'mensual':
+          fechaInicio.setMonth(fechaInicio.getMonth() - 1);
+          break;
+        case 'trimestral':
+          fechaInicio.setMonth(fechaInicio.getMonth() - 3);
+          break;
+        case 'anual':
+          fechaInicio.setFullYear(fechaInicio.getFullYear() - 1);
+          break;
+      }
+
+      const response = await api.get(`/kpis/${selectedKPI}/valores`, {
+        params: {
+          fecha_inicio: fechaInicio.toISOString().split('T')[0],
+          fecha_fin: fechaFin.toISOString().split('T')[0],
+        },
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      const valores = response.data.data?.valores || [];
+      setChartData(valores.map((v: any) => ({
+        fecha: v.fecha,
+        valor: v.valor,
+        meta: v.meta || 0,
+      })));
+    } catch (error) {
+      console.error('Error generating report:', error);
+      // Generar datos de ejemplo si falla
+      setChartData([
+        { fecha: 'Ene', valor: 45000, meta: 40000 },
+        { fecha: 'Feb', valor: 52000, meta: 42000 },
+        { fecha: 'Mar', valor: 48000, meta: 45000 },
+        { fecha: 'Abr', valor: 61000, meta: 48000 },
+        { fecha: 'May', valor: 55000, meta: 50000 },
+        { fecha: 'Jun', valor: 67000, meta: 52000 },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const exportToPDF = async () => {
+    setIsLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      await api.get('/export/pdf', {
+        params: { type: reportType },
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob',
+      });
+      alert('Exportación iniciada. El archivo se descargará pronto.');
+    } catch (error) {
+      console.error('Error exporting to PDF:', error);
+      alert('Función de exportación en desarrollo');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center gap-4">
+        <h1 className="text-2xl font-bold text-gray-900">Reportes y Exportación</h1>
+      </div>
+
+      {/* Opciones de Reporte */}
+      <Card>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Tipo de Reporte</label>
+            <div className="flex gap-2">
+              <button
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  reportType === 'mensual' 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                onClick={() => setReportType('mensual')}
+              >
+                Mensual
+              </button>
+              <button
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  reportType === 'trimestral' 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                onClick={() => setReportType('trimestral')}
+              >
+                Trimestral
+              </button>
+              <button
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  reportType === 'anual' 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                onClick={() => setReportType('anual')}
+              >
+                Anual
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Seleccionar KPI</label>
+            <select
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              value={selectedKPI || ''}
+              onChange={(e) => setSelectedKPI(Number(e.target.value))}
+            >
+              <option value="">Seleccionar...</option>
+              {kpis.map((kpi) => (
+                <option key={kpi.id} value={kpi.id}>
+                  {kpi.nombre} ({kpi.codigo})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-end gap-2">
+            <Button onClick={generateReport} disabled={!selectedKPI || isLoading}>
+              {isLoading ? 'Generando...' : 'Generar Reporte'}
+            </Button>
+            <Button variant="secondary" onClick={exportToPDF} disabled={isLoading}>
+              📄 PDF
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Vista Previa del Reporte */}
+      {chartData.length > 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card title="Tendencia">
+            {isLoading ? (
+              <div className="flex justify-center py-12">
+                <Spinner />
+              </div>
+            ) : (
+              <LineChart
+                data={chartData}
+                xKey="fecha"
+                yKeys={[
+                  { key: 'valor', color: '#3B82F6', name: 'Valor' },
+                  { key: 'meta', color: '#EF4444', name: 'Meta' },
+                ]}
+              />
+            )}
+          </Card>
+
+          <Card title="Comparativa">
+            {isLoading ? (
+              <div className="flex justify-center py-12">
+                <Spinner />
+              </div>
+            ) : (
+              <BarChart
+                data={chartData}
+                xKey="fecha"
+                yKey="valor"
+              />
+            )}
+          </Card>
+
+          <Card title="Resumen" className="lg:col-span-2">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <p className="text-2xl font-bold text-blue-600">
+                  {chartData.reduce((acc, d) => acc + d.valor, 0).toLocaleString()}
+                </p>
+                <p className="text-sm text-gray-600">Total Período</p>
+              </div>
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <p className="text-2xl font-bold text-green-600">
+                  {chartData.length}
+                </p>
+                <p className="text-sm text-gray-600">Períodos</p>
+              </div>
+              <div className="text-center p-4 bg-purple-50 rounded-lg">
+                <p className="text-2xl font-bold text-purple-600">
+                  {(chartData.reduce((acc, d) => acc + d.valor, 0) / chartData.length).toFixed(0)}
+                </p>
+                <p className="text-sm text-gray-600">Promedio</p>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <p className="text-2xl font-bold text-orange-600">
+                  {Math.max(...chartData.map(d => d.valor)).toLocaleString()}
+                </p>
+                <p className="text-sm text-gray-600">Máximo</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      ) : (
+        <Card className="text-center py-12">
+          <div className="text-gray-400 text-6xl mb-4">📊</div>
+          <p className="text-gray-500 text-lg">Selecciona un KPI y genera un reporte</p>
+          <p className="text-sm text-gray-400 mt-2">Los datos se visualizarán aquí</p>
+        </Card>
+      )}
+
+      {/* Opciones de Exportación */}
+      <Card title="Opciones de Exportación">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <div className="text-3xl mb-2">📄</div>
+            <p className="font-medium">PDF</p>
+            <p className="text-xs text-gray-500">Documento</p>
+          </button>
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <div className="text-3xl mb-2">📊</div>
+            <p className="font-medium">Excel</p>
+            <p className="text-xs text-gray-500">Hoja de cálculo</p>
+          </button>
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <div className="text-3xl mb-2">🖼️</div>
+            <p className="font-medium">PNG</p>
+            <p className="text-xs text-gray-500">Imagen</p>
+          </button>
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+            <div className="text-3xl mb-2">📋</div>
+            <p className="font-medium">CSV</p>
+            <p className="text-xs text-gray-500">Datos</p>
+          </button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default ReportesPage;

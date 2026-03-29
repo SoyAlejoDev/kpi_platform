@@ -2,6 +2,11 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { Login } from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import KPIsPage from './pages/KPIsPage';
+import UnidadesPage from './pages/UnidadesPage';
+import ETLPage from './pages/ETLPage';
+import ReportesPage from './pages/ReportesPage';
+import ConfiguracionPage from './pages/ConfiguracionPage';
 import { Layout } from './components/layout/Layout';
 
 // Protected Route wrapper
@@ -42,11 +47,11 @@ function App() {
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="kpis" element={<div className="p-6"><h1 className="text-2xl font-bold">Gestión de KPIs</h1></div>} />
-          <Route path="units" element={<div className="p-6"><h1 className="text-2xl font-bold">Unidades</h1></div>} />
-          <Route path="etl" element={<div className="p-6"><h1 className="text-2xl font-bold">ETL</h1></div>} />
-          <Route path="reports" element={<div className="p-6"><h1 className="text-2xl font-bold">Reportes</h1></div>} />
-          <Route path="settings" element={<div className="p-6"><h1 className="text-2xl font-bold">Configuración</h1></div>} />
+          <Route path="kpis" element={<KPIsPage />} />
+          <Route path="units" element={<UnidadesPage />} />
+          <Route path="etl" element={<ETLPage />} />
+          <Route path="reports" element={<ReportesPage />} />
+          <Route path="settings" element={<ConfiguracionPage />} />
         </Route>
         
         {/* Catch all */}

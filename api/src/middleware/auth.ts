@@ -52,7 +52,7 @@ export const requireRole = (...roles: string[]) => {
 };
 
 export const generateAccessToken = (payload: TokenPayload): string => {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '15m' });
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
 };
 
 export const generateRefreshToken = (payload: TokenPayload): string => {
