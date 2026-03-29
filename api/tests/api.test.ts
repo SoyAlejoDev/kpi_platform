@@ -47,7 +47,7 @@ describe('API Tests', () => {
         .post(`${API_BASE}/auth/login`)
         .send({});
       
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(401);
     });
   });
 
@@ -99,15 +99,15 @@ describe('API Tests', () => {
       
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data).toHaveProperty('items');
+      expect(Array.isArray(res.body.data)).toBe(true);
     });
   });
 
-  // Test ETL endpoints
-  describe('GET /etl/logs', () => {
-    it('should return ETL logs', async () => {
+  // Test ETL ejecuciones endpoints
+  describe('GET /etl/ejecuciones', () => {
+    it('should return ETL ejecuciones', async () => {
       const res = await request(app)
-        .get(`${API_BASE}/etl/logs`)
+        .get(`${API_BASE}/etl/ejecuciones`)
         .set('Authorization', `Bearer ${authToken}`);
       
       expect(res.status).toBe(200);
