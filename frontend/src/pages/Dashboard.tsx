@@ -14,6 +14,7 @@ const Dashboard: React.FC = () => {
   const store = useKPIStore();
   const kpis = store.kpis;
   const selectedKPI = store.selectedKPI;
+  const kpiValues = store.kpiValues;
   const isLoading = store.isLoading;
   const fetchKPIs = store.fetchKPIs;
   const selectKPI = store.selectKPI;
@@ -38,15 +39,14 @@ const Dashboard: React.FC = () => {
 
   const activeKPIs = (kpis || []).filter((k: any) => k.activo);
 
-  // Sample data for charts when no KPI is selected
-  const sampleChartData = [
-    { fecha: 'Ene', valor: 4000, meta: 3500 },
-    { fecha: 'Feb', valor: 3000, meta: 3500 },
-    { fecha: 'Mar', valor: 5000, meta: 4500 },
-    { fecha: 'Abr', valor: 4500, meta: 4000 },
-    { fecha: 'May', valor: 6000, meta: 5000 },
-    { fecha: 'Jun', valor: 5500, meta: 5000 },
-  ];
+  // Get chart data from API response
+  const chartData = kpiValues.length > 0 
+    ? kpiValues.map((v: any) => ({
+      fecha: new Date(v.fecha).toLocaleDateString('es-AR', { month: 'short', year: '2-digit' }),
+      valor: v.valor,
+      meta: v.meta || v.meta_valor || 0
+    }))
+    : [];
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -107,7 +107,7 @@ const Dashboard: React.FC = () => {
                     </div>
                   ) : (
                     <LineChart
-                      data={sampleChartData}
+                      data={chartData}
                       xKey="fecha"
                       yKeys={[
                         { key: 'valor', color: '#3B82F6', name: 'Valor' },
@@ -130,7 +130,7 @@ const Dashboard: React.FC = () => {
                     </div>
                   ) : (
                     <BarChart
-                      data={sampleChartData}
+                      data={chartData}
                       xKey="fecha"
                       yKey="valor"
                     />
