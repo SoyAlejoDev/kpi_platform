@@ -2,6 +2,10 @@
 node_modules/
 package-lock.json
 
+# Agent skills (local config)
+.agents/
+skills-lock.json
+
 # Build outputs
 dist/
 build/
