@@ -1602,15 +1602,31 @@ JOIN dim_unidad du ON du.unidad_id = fk.unidad_id;
 
 ### T8.3 — Estrategia de Testing
 
-| Tipo            | Herramienta           | Cobertura | Qué validar                          |
-| --------------- | --------------------- | --------- | ------------------------------------ |
-| Unit Tests ETL  | pytest                | > 80%     | Transformers, validators, extractors |
-| Unit Tests API  | Jest + Supertest      | > 80%     | Controllers, services, middleware    |
-| Integration ETL | pytest + Docker       | Críticos  | Pipeline completo con BD real        |
-| Integration API | Jest + testcontainers | Críticos  | Endpoints con PostgreSQL real        |
-| E2E Frontend    | Cypress               | Flujos    | Login, filtros, drill-down, export   |
-| Performance DB  | pgbench / EXPLAIN     | Queries   | Tiempo query < 200ms con 100k filas  |
-| Security        | OWASP ZAP (básico)    | Auth      | SQLi, XSS, CSRF en endpoints auth    |
+| Tipo            | Herramienta           | Cobertura | Qué validar                          | Estado |
+| --------------- | --------------------- | --------- | ------------------------------------ | ------ |
+| Unit Tests ETL  | pytest                | > 80%     | Transformers, validators, extractors | ✅ Implementado |
+| Unit Tests API  | Vitest + Supertest   | > 80%     | Controllers, services, middleware    | ✅ Implementado |
+| Unit Tests Frontend | Vitest + jsdom    | > 80%     | Components, pages, store             | ✅ Implementado |
+| Integration ETL | pytest + Docker       | Críticos  | Pipeline completo con BD real        | ✅ Implementado |
+| Integration API | Vitest + Docker DB   | Críticos  | Endpoints con PostgreSQL real        | ✅ Implementado |
+| E2E Frontend   | Playwright            | Flujos    | Login, filtros, drill-down, export   | Pendiente |
+| Performance DB  | pgbench / EXPLAIN     | Queries   | Tiempo query < 200ms con 100k filas  | Pendiente |
+| Security        | OWASP ZAP (básico)    | Auth      | SQLi, XSS, CSRF en endpoints auth    | Pendiente |
+
+### Comandos de Testing
+
+```bash
+# Frontend
+cd frontend && npm test
+
+# API (requiere PostgreSQL de Docker)
+cd api && DB_HOST=localhost DB_PASSWORD=kpi_pass_dev npm test
+
+# ETL (Docker)
+docker run --rm -i --network tesis_aliannet_kpi-network \
+  -e DB_CONNECTION_STRING="postgresql://kpi_user:kpi_pass_dev@postgres:5432/kpi_platform" \
+  tesis_aliannet-etl python -m pytest tests/ -v --no-cov
+```
 
 ---
 

@@ -127,6 +127,13 @@ curl http://localhost:3000/api/v1/health
 # Metabase: http://localhost:3001
 ```
 
+> **Nota**: El frontend puede correr fuera de Docker para desarrollo con hot-reload:
+> ```bash
+> cd frontend
+> npm install
+> npm run dev
+> ```
+
 ### Credenciales por defecto
 - **Email:** admin@kpiplatform.com
 - **Password:** password123
@@ -161,8 +168,9 @@ curl http://localhost:3000/api/v1/health
 ### ETL
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| POST | `/api/v1/etl/run` | Ejecutar pipeline |
-| GET | `/api/v1/etl/logs` | Ver logs ETL |
+| GET | `/api/v1/etl/ejecuciones` | Listar ejecuciones |
+| GET | `/api/v1/etl/ejecuciones/:id` | Obtener ejecución |
+| POST | `/api/v1/etl/ejecutar` | Ejecutar pipeline |
 
 ## 🗄️ Esquema de Base de Datos
 
@@ -179,6 +187,27 @@ curl http://localhost:3000/api/v1/health
 ### Tablas de Auditoría
 - `etl_log` - Log de ejecuciones ETL
 - `refresh_tokens` - Tokens de sesión
+
+## 🧪 Testing
+
+### Frontend Tests
+```bash
+cd frontend
+npm test
+```
+
+### API Tests
+```bash
+cd api
+DB_HOST=localhost DB_PASSWORD=kpi_pass_dev npm test
+```
+
+### ETL Tests (Docker)
+```bash
+docker run --rm -i --network tesis_aliannet_kpi-network \
+  -e DB_CONNECTION_STRING="postgresql://kpi_user:kpi_pass_dev@postgres:5432/kpi_platform" \
+  tesis_aliannet-etl python -m pytest tests/ -v --no-cov
+```
 
 ## 🔧 Desarrollo
 
