@@ -30,7 +30,7 @@ const Dashboard: React.FC = () => {
     }
   }, [selectedKPI, dateRange]);
 
-  const activeKPIs = kpis.filter((k) => k.activo);
+  const activeKPIs = (kpis || []).filter((k: any) => k.activo);
 
   // Sample data for charts when no KPI is selected
   const sampleChartData = [
