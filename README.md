@@ -242,6 +242,8 @@ docker compose restart
 - ✅ Visualizaciones (Líneas, Barras)
 - ✅ Metabase integrado para BI
 - ✅ Validación de datos con Pandera
+- ✅ Exportación de reportes (PDF, Excel, PNG, CSV)
+- ✅ Página de reportes con gráficos y resumen
 
 ## 📝 Licencia
 
