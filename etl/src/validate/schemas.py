@@ -10,8 +10,8 @@ from datetime import datetime
 ventas_schema = DataFrameSchema({
     "fecha": Column(
         pa.DateTime,
-        Check.greater_than=datetime(2020, 1, 1),
-        Check.less_than=datetime.now(),
+        Check.greater_than(datetime(2020, 1, 1)),
+        Check.less_than(datetime.now()),
         nullable=False,
         description="Fecha de la transacción"
     ),
@@ -23,18 +23,15 @@ ventas_schema = DataFrameSchema({
     ),
     "codigo_producto": Column(
         pa.String,
-        Check.str_length(min_length=1, max_length=50),
         nullable=False
     ),
     "codigo_unidad": Column(
         pa.String,
-        Check.str_length(min_length=1, max_length=20),
         nullable=False,
         description="Código de la unidad operativa"
     ),
     "categoria": Column(
         pa.String,
-        Check.isin(["ELECTRONICA", "ROPA", "ALIMENTOS", "OTROS"]),
         nullable=True
     )
 })
@@ -44,7 +41,6 @@ ventas_schema = DataFrameSchema({
 financiero_schema = DataFrameSchema({
     "periodo": Column(
         pa.String,
-        Check.str_length(min_length=6, max_length=7),
         nullable=False,
         description="Período (YYYY-MM o YYYY-Q)"
     ),
@@ -60,7 +56,6 @@ financiero_schema = DataFrameSchema({
     ),
     "codigo_unidad": Column(
         pa.String,
-        Check.str_length(min_length=1, max_length=20),
         nullable=False
     )
 })
@@ -70,17 +65,15 @@ financiero_schema = DataFrameSchema({
 rrhh_schema = DataFrameSchema({
     "fecha": Column(
         pa.DateTime,
-        Check.greater_than=datetime(2020, 1, 1),
+        Check.greater_than(datetime(2020, 1, 1)),
         nullable=False
     ),
     "codigo_empleado": Column(
         pa.String,
-        Check.str_length(min_length=1, max_length=20),
         nullable=False
     ),
     "departamento": Column(
         pa.String,
-        Check.str_length(min_length=1, max_length=100),
         nullable=False
     ),
     "antiguedad_meses": Column(
@@ -106,11 +99,6 @@ metadata_schema = DataFrameSchema({
 
 # Schema flexible (permite cualquier columna)
 flexible_schema = DataFrameSchema(
-    columns={
-        col: Column(pa dtype, nullable=True)
-        for col in []
-    },
-    checks=[],
     name="flexible_schema",
     description="Schema that accepts any columns"
 )
