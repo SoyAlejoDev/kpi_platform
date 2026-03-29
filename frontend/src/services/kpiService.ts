@@ -69,6 +69,7 @@ export const kpiService = {
     agrupacion?: string;
   }) => {
     const response = await api.get<{
+      success: boolean;
       data: {
         kpi: KPI;
         periodo: { fecha_inicio: string; fecha_fin: string };
@@ -76,6 +77,6 @@ export const kpiService = {
         totales: { valor: number; meta: number; variacion_promedio: number };
       }
     }>(`/kpis/${id}/valores`, { params });
-    return response.data;
+    return response.data.data;
   }
 };

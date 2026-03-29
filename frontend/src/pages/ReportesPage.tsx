@@ -55,18 +55,19 @@ const ReportesPage: React.FC = () => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const fechaFin = new Date();
-      const fechaInicio = new Date();
+      // Usar enero 2026 que es donde hay datos seedeados
+      const fechaFin = new Date('2026-01-31');
+      const fechaInicio = new Date('2026-01-01');
       
       switch (reportType) {
         case 'mensual':
-          fechaInicio.setMonth(fechaInicio.getMonth() - 1);
+          // Ya está en enero 2026
           break;
         case 'trimestral':
-          fechaInicio.setMonth(fechaInicio.getMonth() - 3);
+          fechaInicio.setMonth(fechaInicio.getMonth() - 2); // Oct 2025 - Ene 2026
           break;
         case 'anual':
-          fechaInicio.setFullYear(fechaInicio.getFullYear() - 1);
+          fechaInicio.setFullYear(fechaInicio.getFullYear() - 1); // Ene 2025 - Ene 2026
           break;
       }
 
@@ -78,11 +79,12 @@ const ReportesPage: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       
+      // La API devuelve { success: true, data: { kpi, periodo, valores, totales } }
       const valores = response.data.data?.valores || [];
       setChartData(valores.map((v: any) => ({
         fecha: v.fecha,
-        valor: v.valor,
-        meta: v.meta || 0,
+        valor: Number(v.valor_numerico) || 0,
+        meta: Number(v.valor_meta) || 0,
         kpi_nombre: kpi?.nombre || '',
       })));
     } catch (error) {

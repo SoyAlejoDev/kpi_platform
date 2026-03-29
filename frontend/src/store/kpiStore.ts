@@ -70,8 +70,9 @@ export const useKPIStore = create<KPIState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await kpiService.getValues(selectedKPI.id, params);
-      set({ kpiValues: response.data.valores, isLoading: false });
+      set({ kpiValues: response.valores, isLoading: false });
     } catch (error: any) {
+      console.error('Error fetching KPI values:', error);
       set({ error: error.message, isLoading: false });
     }
   },
