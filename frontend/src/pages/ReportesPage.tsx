@@ -1,16 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
-import { Input } from '@/components/common/Input';
 import { Spinner } from '@/components/common/Spinner';
 import { api } from '@/services/api';
 import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
+import { 
+  exportToCSV, 
+  exportToExcel, 
+  exportToPDF, 
+  exportElementToPNG 
+} from '@/utils/exportService';
 
 interface ReporteData {
   fecha: string;
   valor: number;
   meta?: number;
+  kpi_nombre?: string;
+  unidad_nombre?: string;
   [key: string]: string | number | undefined;
 }
 
@@ -18,8 +25,10 @@ const ReportesPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [reportType, setReportType] = useState<'mensual' | 'trimestral' | 'anual'>('mensual');
   const [selectedKPI, setSelectedKPI] = useState<number | null>(null);
+  const [selectedKpiName, setSelectedKpiName] = useState<string>('');
   const [chartData, setChartData] = useState<ReporteData[]>([]);
   const [kpis, setKpis] = useState<any[]>([]);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetchKPIs();
@@ -39,6 +48,9 @@ const ReportesPage: React.FC = () => {
 
   const generateReport = async () => {
     if (!selectedKPI) return;
+    
+    const kpi = kpis.find(k => k.id === selectedKPI);
+    setSelectedKpiName(kpi?.nombre || '');
     
     setIsLoading(true);
     try {
@@ -71,6 +83,7 @@ const ReportesPage: React.FC = () => {
         fecha: v.fecha,
         valor: v.valor,
         meta: v.meta || 0,
+        kpi_nombre: kpi?.nombre || '',
       })));
     } catch (error) {
       console.error('Error generating report:', error);
@@ -88,23 +101,47 @@ const ReportesPage: React.FC = () => {
     }
   };
 
-  const exportToPDF = async () => {
-    setIsLoading(true);
-    try {
-      const token = localStorage.getItem('token');
-      await api.get('/export/pdf', {
-        params: { type: reportType },
-        headers: { Authorization: `Bearer ${token}` },
-        responseType: 'blob',
-      });
-      alert('Exportación iniciada. El archivo se descargará pronto.');
-    } catch (error) {
-      console.error('Error exporting to PDF:', error);
-      alert('Función de exportación en desarrollo');
-    } finally {
-      setIsLoading(false);
+  const handleExportCSV = () => {
+    if (chartData.length === 0) {
+      alert('Genera un reporte primero');
+      return;
     }
+    const filename = `reporte_${selectedKpiName || 'kpi'}_${reportType}_${new Date().toISOString().split('T')[0]}`;
+    exportToCSV(chartData, filename);
   };
+
+  const handleExportExcel = () => {
+    if (chartData.length === 0) {
+      alert('Genera un reporte primero');
+      return;
+    }
+    const filename = `reporte_${selectedKpiName || 'kpi'}_${reportType}_${new Date().toISOString().split('T')[0]}`;
+    exportToExcel(chartData, filename, selectedKpiName || 'Reporte');
+  };
+
+  const handleExportPDF = () => {
+    if (chartData.length === 0) {
+      alert('Genera un reporte primero');
+      return;
+    }
+    const filename = `reporte_${selectedKpiName || 'kpi'}_${reportType}_${new Date().toISOString().split('T')[0]}`;
+    const title = `Reporte de ${selectedKpiName || 'KPI'} - ${reportType.charAt(0).toUpperCase() + reportType.slice(1)}`;
+    exportToPDF(chartData, filename, title, ['fecha', 'valor', 'meta'], [40, 50, 50]);
+  };
+
+  const handleExportPNG = async () => {
+    if (!chartContainerRef.current) {
+      alert('Genera un reporte primero');
+      return;
+    }
+    const filename = `grafico_${selectedKpiName || 'kpi'}_${new Date().toISOString().split('T')[0]}`;
+    await exportElementToPNG('chart-container', filename);
+  };
+
+  const getTotal = () => chartData.reduce((acc, d) => acc + (Number(d.valor) || 0), 0);
+  const getAverage = () => chartData.length > 0 ? getTotal() / chartData.length : 0;
+  const getMax = () => Math.max(...chartData.map(d => Number(d.valor) || 0));
+  const getMin = () => Math.min(...chartData.map(d => Number(d.valor) || 0));
 
   return (
     <div className="p-6 space-y-6">
@@ -119,36 +156,19 @@ const ReportesPage: React.FC = () => {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Tipo de Reporte</label>
             <div className="flex gap-2">
-              <button
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  reportType === 'mensual' 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                onClick={() => setReportType('mensual')}
-              >
-                Mensual
-              </button>
-              <button
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  reportType === 'trimestral' 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                onClick={() => setReportType('trimestral')}
-              >
-                Trimestral
-              </button>
-              <button
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  reportType === 'anual' 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                onClick={() => setReportType('anual')}
-              >
-                Anual
-              </button>
+              {(['mensual', 'trimestral', 'anual'] as const).map((type) => (
+                <button
+                  key={type}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    reportType === type 
+                      ? 'bg-blue-600 text-white' 
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                  onClick={() => setReportType(type)}
+                >
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -172,16 +192,13 @@ const ReportesPage: React.FC = () => {
             <Button onClick={generateReport} disabled={!selectedKPI || isLoading}>
               {isLoading ? 'Generando...' : 'Generar Reporte'}
             </Button>
-            <Button variant="secondary" onClick={exportToPDF} disabled={isLoading}>
-              📄 PDF
-            </Button>
           </div>
         </div>
       </Card>
 
       {/* Vista Previa del Reporte */}
       {chartData.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div id="chart-container" ref={chartContainerRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card title="Tendencia">
             {isLoading ? (
               <div className="flex justify-center py-12">
@@ -214,10 +231,10 @@ const ReportesPage: React.FC = () => {
           </Card>
 
           <Card title="Resumen" className="lg:col-span-2">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <p className="text-2xl font-bold text-blue-600">
-                  {chartData.reduce((acc, d) => acc + d.valor, 0).toLocaleString()}
+                  {getTotal().toLocaleString()}
                 </p>
                 <p className="text-sm text-gray-600">Total Período</p>
               </div>
@@ -229,15 +246,21 @@ const ReportesPage: React.FC = () => {
               </div>
               <div className="text-center p-4 bg-purple-50 rounded-lg">
                 <p className="text-2xl font-bold text-purple-600">
-                  {(chartData.reduce((acc, d) => acc + d.valor, 0) / chartData.length).toFixed(0)}
+                  {getAverage().toFixed(0)}
                 </p>
                 <p className="text-sm text-gray-600">Promedio</p>
               </div>
               <div className="text-center p-4 bg-orange-50 rounded-lg">
                 <p className="text-2xl font-bold text-orange-600">
-                  {Math.max(...chartData.map(d => d.valor)).toLocaleString()}
+                  {getMax().toLocaleString()}
                 </p>
                 <p className="text-sm text-gray-600">Máximo</p>
+              </div>
+              <div className="text-center p-4 bg-red-50 rounded-lg">
+                <p className="text-2xl font-bold text-red-600">
+                  {getMin().toLocaleString()}
+                </p>
+                <p className="text-sm text-gray-600">Mínimo</p>
               </div>
             </div>
           </Card>
@@ -253,22 +276,57 @@ const ReportesPage: React.FC = () => {
       {/* Opciones de Exportación */}
       <Card title="Opciones de Exportación">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+          <button 
+            onClick={handleExportPDF}
+            disabled={chartData.length === 0}
+            className={`p-4 border rounded-lg transition-colors text-center ${
+              chartData.length > 0 
+                ? 'border-gray-200 hover:bg-gray-50 cursor-pointer' 
+                : 'border-gray-100 opacity-50 cursor-not-allowed'
+            }`}
+          >
             <div className="text-3xl mb-2">📄</div>
             <p className="font-medium">PDF</p>
             <p className="text-xs text-gray-500">Documento</p>
           </button>
-          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+          
+          <button 
+            onClick={handleExportExcel}
+            disabled={chartData.length === 0}
+            className={`p-4 border rounded-lg transition-colors text-center ${
+              chartData.length > 0 
+                ? 'border-gray-200 hover:bg-gray-50 cursor-pointer' 
+                : 'border-gray-100 opacity-50 cursor-not-allowed'
+            }`}
+          >
             <div className="text-3xl mb-2">📊</div>
             <p className="font-medium">Excel</p>
             <p className="text-xs text-gray-500">Hoja de cálculo</p>
           </button>
-          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+          
+          <button 
+            onClick={handleExportPNG}
+            disabled={chartData.length === 0}
+            className={`p-4 border rounded-lg transition-colors text-center ${
+              chartData.length > 0 
+                ? 'border-gray-200 hover:bg-gray-50 cursor-pointer' 
+                : 'border-gray-100 opacity-50 cursor-not-allowed'
+            }`}
+          >
             <div className="text-3xl mb-2">🖼️</div>
             <p className="font-medium">PNG</p>
             <p className="text-xs text-gray-500">Imagen</p>
           </button>
-          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+          
+          <button 
+            onClick={handleExportCSV}
+            disabled={chartData.length === 0}
+            className={`p-4 border rounded-lg transition-colors text-center ${
+              chartData.length > 0 
+                ? 'border-gray-200 hover:bg-gray-50 cursor-pointer' 
+                : 'border-gray-100 opacity-50 cursor-not-allowed'
+            }`}
+          >
             <div className="text-3xl mb-2">📋</div>
             <p className="font-medium">CSV</p>
             <p className="text-xs text-gray-500">Datos</p>

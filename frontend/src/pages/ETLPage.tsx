@@ -34,7 +34,7 @@ const ETLPage: React.FC = () => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await api.get('/etl/logs', {
+      const response = await api.get('/etl/ejecuciones', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setLogs(response.data.data?.items || []);
@@ -49,7 +49,7 @@ const ETLPage: React.FC = () => {
     setIsRunning(true);
     try {
       const token = localStorage.getItem('token');
-      await api.post('/etl/run', {}, {
+      await api.post('/etl/ejecutar', {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       await fetchLogs();
