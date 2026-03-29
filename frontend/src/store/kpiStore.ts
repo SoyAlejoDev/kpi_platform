@@ -51,7 +51,6 @@ export const useKPIStore = create<KPIState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await kpiService.getAll();
-      console.log('KPIs response:', response);
       set({ kpis: response?.items || [], isLoading: false });
     } catch (error: any) {
       console.error('Error fetching KPIs:', error);

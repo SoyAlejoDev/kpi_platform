@@ -11,7 +11,13 @@ import { BarChart } from '@/components/charts/BarChart';
 import { Spinner } from '@/components/common/Spinner';
 
 const Dashboard: React.FC = () => {
-  const { kpis, selectedKPI, fetchKPIs, selectKPI, fetchKPIValues, kpiValues, isLoading } = useKPIStore();
+  const store = useKPIStore();
+  const kpis = store.kpis;
+  const selectedKPI = store.selectedKPI;
+  const isLoading = store.isLoading;
+  const fetchKPIs = store.fetchKPIs;
+  const selectKPI = store.selectKPI;
+  const fetchKPIValues = store.fetchKPIValues;
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().setMonth(new Date().getMonth() - 1)),
     endDate: new Date()
@@ -19,7 +25,7 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     fetchKPIs();
-  }, []);
+  }, [fetchKPIs]);
 
   useEffect(() => {
     if (selectedKPI) {

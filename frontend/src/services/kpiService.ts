@@ -36,8 +36,9 @@ export const kpiService = {
     activo?: boolean;
     categoria_id?: number;
   }) => {
-    const response = await api.get<PaginatedResponse<KPI>>('/kpis', { params });
-    return response.data;
+    // La API devuelve { success: true, data: { items: [], pagination: {} } }
+    const response = await api.get<{ success: boolean; data: PaginatedResponse<KPI> }>('/kpis', { params });
+    return response.data.data; // Retorna { items: [], pagination: {} }
   },
 
   getById: async (id: number) => {
