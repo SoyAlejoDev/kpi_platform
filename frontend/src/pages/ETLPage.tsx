@@ -37,7 +37,27 @@ const ETLPage: React.FC = () => {
       const response = await api.get('/etl/ejecuciones', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setLogs(response.data.data?.items || []);
+      // Mapear campos de la API a los campos esperados por el componente
+      const items = response.data.data?.items || [];
+      const mappedLogs: ETLLog[] = items.map((item: any) => ({
+        batch_id: String(item.id),
+        pipeline_nombre: item.nombre_proceso,
+        fuente_tipo: item.fuente_datos,
+        fuente_detalle: item.fuente_datos,
+        inicio: item.fecha_inicio,
+        fin: item.fecha_fin,
+        duracion_seg: item.fecha_inicio && item.fecha_fin 
+          ? (new Date(item.fecha_fin).getTime() - new Date(item.fecha_inicio).getTime()) / 1000 
+          : null,
+        registros_leidos: item.registros_leidos || 0,
+        registros_insertados: item.registros_insertados || 0,
+        registros_actualizados: item.registros_actualizados || 0,
+        registros_error: item.errores ? 1 : 0,
+        estado: item.estado,
+        mensaje_error: item.errores,
+        created_by: 'system'
+      }));
+      setLogs(mappedLogs);
     } catch (error) {
       console.error('Error fetching ETL logs:', error);
     } finally {
