@@ -6,14 +6,35 @@ import { Spinner } from '@/components/common/Spinner';
 import { api } from '@/services/api';
 
 interface Unidad {
-  unidad_id: number;
+  id: number;
   codigo: string;
   nombre: string;
-  tipo: string;
+  descripcion?: string;
   padre_id: number | null;
+  nivel: number;
   activo: boolean;
-  created_at: string;
+  orden: number;
+  hijos?: Unidad[];
 }
+
+const getNivelName = (nivel: number): string => {
+  const nombres = ['Empresa', 'Región', 'Sucursal', 'Departamento'];
+  return nombres[nivel] || `Nivel ${nivel}`;
+};
+
+const flattenUnidades = (unidades: Unidad[]): Unidad[] => {
+  const result: Unidad[] = [];
+  const traverse = (items: Unidad[]) => {
+    for (const item of items) {
+      result.push(item);
+      if (item.hijos && item.hijos.length > 0) {
+        traverse(item.hijos);
+      }
+    }
+  };
+  traverse(unidades);
+  return result;
+};
 
 const UnidadesPage: React.FC = () => {
   const [unidades, setUnidades] = useState<Unidad[]>([]);
@@ -31,9 +52,18 @@ const UnidadesPage: React.FC = () => {
       const response = await api.get('/unidades', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setUnidades(response.data.data?.items || []);
+      // La API devuelve un array con estructura jerárquica, aplanar
+      const data = response.data.data;
+      if (Array.isArray(data)) {
+        setUnidades(flattenUnidades(data));
+      } else if (data?.items) {
+        setUnidades(flattenUnidades(data.items));
+      } else {
+        setUnidades([]);
+      }
     } catch (error) {
       console.error('Error fetching unidades:', error);
+      setUnidades([]);
     } finally {
       setIsLoading(false);
     }
@@ -44,15 +74,14 @@ const UnidadesPage: React.FC = () => {
     unidad.codigo.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getTipoBadge = (tipo: string) => {
-    const colors: Record<string, string> = {
-      region: 'bg-blue-100 text-blue-800',
-      sucursal: 'bg-green-100 text-green-800',
-      departamento: 'bg-purple-100 text-purple-800',
-      area: 'bg-yellow-100 text-yellow-800',
-      equipo: 'bg-red-100 text-red-800',
+  const getNivelBadge = (nivel: number) => {
+    const colors: Record<number, string> = {
+      0: 'bg-blue-100 text-blue-800',
+      1: 'bg-green-100 text-green-800',
+      2: 'bg-purple-100 text-purple-800',
+      3: 'bg-yellow-100 text-yellow-800',
     };
-    return colors[tipo?.toLowerCase()] || 'bg-gray-100 text-gray-800';
+    return colors[nivel] || 'bg-gray-100 text-gray-800';
   };
 
   return (
@@ -90,15 +119,15 @@ const UnidadesPage: React.FC = () => {
         </Card>
         <Card className="text-center">
           <p className="text-3xl font-bold text-purple-600">
-            {new Set(unidades.map(u => u.tipo)).size}
+            {new Set(unidades.map(u => u.nivel)).size}
           </p>
-          <p className="text-sm text-gray-500">Tipos</p>
+          <p className="text-sm text-gray-500">Niveles</p>
         </Card>
         <Card className="text-center">
           <p className="text-3xl font-bold text-orange-600">
-            {unidades.filter(u => !u.padre_id).length}
+            {unidades.filter(u => u.nivel === 0).length}
           </p>
-          <p className="text-sm text-gray-500">Raíces</p>
+          <p className="text-sm text-gray-500">Empresas</p>
         </Card>
       </div>
 
@@ -122,12 +151,12 @@ const UnidadesPage: React.FC = () => {
               </thead>
               <tbody>
                 {filteredUnidades.map((unidad) => (
-                  <tr key={unidad.unidad_id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <tr key={unidad.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-3 px-4 font-mono text-sm">{unidad.codigo}</td>
                     <td className="py-3 px-4 font-medium">{unidad.nombre}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-1 text-xs rounded-full ${getTipoBadge(unidad.tipo)}`}>
-                        {unidad.tipo || 'N/A'}
+                      <span className={`px-2 py-1 text-xs rounded-full ${getNivelBadge(unidad.nivel)}`}>
+                        {getNivelName(unidad.nivel)}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-gray-500">
