@@ -20,10 +20,20 @@ interface KPIValue {
   variacion?: number;
 }
 
+interface KPIStats {
+  valor: number;
+  meta: number;
+  variacion: number;
+}
+
+const DEFAULT_FECHA_INICIO = '2026-01-01';
+const DEFAULT_FECHA_FIN = '2026-03-31';
+
 interface KPIState {
   kpis: KPI[];
   selectedKPI: KPI | null;
   kpiValues: KPIValue[];
+  kpiStats: Record<number, KPIStats>; // Stats por KPI ID
   isLoading: boolean;
   error: string | null;
   
@@ -38,12 +48,14 @@ interface KPIState {
   createKPI: (data: Partial<KPI>) => Promise<void>;
   updateKPI: (id: number, data: Partial<KPI>) => Promise<void>;
   deleteKPI: (id: number) => Promise<void>;
+  getKPIStats: (kpiId: number) => KPIStats | null;
 }
 
 export const useKPIStore = create<KPIState>((set, get) => ({
   kpis: [],
   selectedKPI: null,
   kpiValues: [],
+  kpiStats: {},
   isLoading: false,
   error: null,
 
@@ -51,11 +63,38 @@ export const useKPIStore = create<KPIState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await kpiService.getAll();
-      set({ kpis: response?.items || [], isLoading: false });
+      const kpisData = response?.items || [];
+      set({ kpis: kpisData, isLoading: false });
+      
+      // Obtener stats de los primeros 4 KPIs
+      const activeKPIs = kpisData.filter((k: KPI) => k.activo).slice(0, 4);
+      const nuevosStats: Record<number, KPIStats> = {};
+      
+      for (const kpi of activeKPIs) {
+        try {
+          const valuesResponse = await kpiService.getValues(kpi.id, {
+            fecha_inicio: DEFAULT_FECHA_INICIO,
+            fecha_fin: DEFAULT_FECHA_FIN
+          });
+          nuevosStats[kpi.id] = {
+            valor: valuesResponse.totales.valor,
+            meta: valuesResponse.totales.meta,
+            variacion: valuesResponse.totales.variacion_promedio || 0
+          };
+        } catch (e) {
+          console.error(`Error fetching values for KPI ${kpi.id}:`, e);
+        }
+      }
+      
+      set({ kpiStats: nuevosStats });
     } catch (error: any) {
       console.error('Error fetching KPIs:', error);
       set({ error: error.message, kpis: [], isLoading: false });
     }
+  },
+
+  getKPIStats: (kpiId: number) => {
+    return get().kpiStats[kpiId] || null;
   },
 
   selectKPI: (id) => {
@@ -64,13 +103,24 @@ export const useKPIStore = create<KPIState>((set, get) => ({
   },
 
   fetchKPIValues: async (params) => {
-    const { selectedKPI } = get();
+    const { selectedKPI, kpiStats } = get();
     if (!selectedKPI) return;
     
     set({ isLoading: true, error: null });
     try {
       const response = await kpiService.getValues(selectedKPI.id, params);
-      set({ kpiValues: response.valores, isLoading: false });
+      
+      // Guardar stats del KPI
+      const nuevosStats = {
+        ...kpiStats,
+        [selectedKPI.id]: {
+          valor: response.totales.valor,
+          meta: response.totales.meta,
+          variacion: response.totales.variacion_promedio || 0
+        }
+      };
+      
+      set({ kpiValues: response.valores, kpiStats: nuevosStats, isLoading: false });
     } catch (error: any) {
       console.error('Error fetching KPI values:', error);
       set({ error: error.message, isLoading: false });

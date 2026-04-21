@@ -15,10 +15,12 @@ const Dashboard: React.FC = () => {
   const kpis = store.kpis;
   const selectedKPI = store.selectedKPI;
   const kpiValues = store.kpiValues;
+  const kpiStats = store.kpiStats;
   const isLoading = store.isLoading;
   const fetchKPIs = store.fetchKPIs;
   const selectKPI = store.selectKPI;
   const fetchKPIValues = store.fetchKPIValues;
+  const getKPIStats = store.getKPIStats;
   const [dateRange, setDateRange] = useState({
     startDate: new Date('2026-01-01'),
     endDate: new Date('2026-01-31')
@@ -79,16 +81,22 @@ const Dashboard: React.FC = () => {
     return [];
   }, [kpiValues]);
 
-  // Sample values for cards (to avoid too many API calls causing rate limiting)
-  // These will be replaced with real values when API data is available
-  const getSampleStats = (index: number) => {
-    const sampleData = [
-      { valor: 45000, meta: 40000, tendencia: 12.5 },
-      { valor: 28, meta: 25, tendencia: 8.2 },
-      { valor: 15000, meta: 14000, tendencia: 7.1 },
-      { valor: 95, meta: 90, tendencia: 5.5 },
-    ];
-    return sampleData[index % sampleData.length];
+  // Obtener stats reales del store
+  const getCardStats = (kpiId: number) => {
+    const stats = kpiStats[kpiId];
+    if (stats) {
+      return {
+        valor: stats.valor,
+        meta: stats.meta,
+        tendencia: stats.variacion
+      };
+    }
+    // Fallback si no hay datos - valores por defecto
+    return {
+      valor: 0,
+      meta: 0,
+      tendencia: 0
+    };
   };
 
   return (
@@ -119,9 +127,9 @@ const Dashboard: React.FC = () => {
                   </Card>
                 ))
               ) : (
-                activeKPIs.slice(0, 4).map((kpi, index) => {
-                  // Use sample values to avoid rate limiting
-                  const stats = getSampleStats(index);
+                activeKPIs.slice(0, 4).map((kpi) => {
+                  // Usar valores reales del store
+                  const stats = getCardStats(kpi.id);
                   const unit = kpi.unidad_medida;
                   
                   return (

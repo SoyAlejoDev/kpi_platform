@@ -1,0 +1,210 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e35]:
+    - complementary [ref=e36]:
+      - generic [ref=e38]:
+        - img [ref=e40]
+        - generic [ref=e43]:
+          - heading "KPI Platform" [level=1] [ref=e44]
+          - paragraph [ref=e45]: Analytics
+      - navigation [ref=e46]:
+        - list [ref=e47]:
+          - listitem [ref=e48]:
+            - link "Dashboard" [ref=e49] [cursor=pointer]:
+              - /url: /dashboard
+              - img [ref=e50]
+              - generic [ref=e55]: Dashboard
+          - listitem [ref=e56]:
+            - link "KPIs" [ref=e57] [cursor=pointer]:
+              - /url: /kpis
+              - img [ref=e58]
+              - generic [ref=e62]: KPIs
+          - listitem [ref=e63]:
+            - link "Unidades" [ref=e64] [cursor=pointer]:
+              - /url: /units
+              - img [ref=e65]
+              - generic [ref=e68]: Unidades
+          - listitem [ref=e69]:
+            - link "ETL" [ref=e70] [cursor=pointer]:
+              - /url: /etl
+              - img [ref=e71]
+              - generic [ref=e75]: ETL
+          - listitem [ref=e76]:
+            - link "Reportes" [ref=e77] [cursor=pointer]:
+              - /url: /reports
+              - img [ref=e78]
+              - generic [ref=e80]: Reportes
+          - listitem [ref=e81]:
+            - link "Configuración" [ref=e82] [cursor=pointer]:
+              - /url: /settings
+              - img [ref=e83]
+              - generic [ref=e86]: Configuración
+      - paragraph [ref=e88]: v1.0.0
+    - generic [ref=e89]:
+      - banner [ref=e90]:
+        - generic [ref=e91]:
+          - heading "Dashboard" [level=1] [ref=e93]
+          - generic [ref=e94]:
+            - button [ref=e95] [cursor=pointer]:
+              - img [ref=e96]
+            - generic [ref=e100]:
+              - generic [ref=e101]:
+                - paragraph [ref=e102]: Administrador
+                - paragraph [ref=e103]: admin@kpiplatform.com
+              - img [ref=e105]
+              - button [ref=e109] [cursor=pointer]:
+                - img [ref=e110]
+      - main [ref=e113]:
+        - generic [ref=e114]:
+          - generic [ref=e115]:
+            - heading "Dashboard de KPIs" [level=1] [ref=e116]
+            - button "31 dic 2025 - 30 ene 2026" [ref=e118] [cursor=pointer]:
+              - img [ref=e120]
+              - text: 31 dic 2025 - 30 ene 2026
+              - img [ref=e123]
+          - generic [ref=e125]:
+            - generic [ref=e127] [cursor=pointer]:
+              - paragraph [ref=e128]: Cantidad de Ventas
+              - generic [ref=e130]: "3.298"
+              - generic [ref=e131]:
+                - img [ref=e132]
+                - generic [ref=e135]: 33.0%
+              - generic [ref=e137]:
+                - generic [ref=e138]: Meta
+                - generic [ref=e139]: "2.480"
+            - generic [ref=e143] [cursor=pointer]:
+              - paragraph [ref=e144]: Costo de Adquisición
+              - generic [ref=e146]: 3.191,16$
+              - generic [ref=e147]:
+                - img [ref=e148]
+                - generic [ref=e151]: 14.2%
+              - generic [ref=e153]:
+                - generic [ref=e154]: Meta
+                - generic [ref=e155]: 3.720$
+            - generic [ref=e159] [cursor=pointer]:
+              - paragraph [ref=e160]: Disponibilidad
+              - generic [ref=e162]: 3.028,86%
+              - generic [ref=e163]:
+                - img [ref=e164]
+                - generic [ref=e167]: 0.3%
+              - generic [ref=e169]:
+                - generic [ref=e170]: Meta
+                - generic [ref=e171]: 3.038%
+            - generic [ref=e175] [cursor=pointer]:
+              - paragraph [ref=e176]: EBITDA
+              - generic [ref=e178]: 1.673.560,42$
+              - generic [ref=e179]:
+                - img [ref=e180]
+                - generic [ref=e183]: 74.3%
+              - generic [ref=e185]:
+                - generic [ref=e186]: Meta
+                - generic [ref=e187]: 960.000$
+          - generic [ref=e190]:
+            - generic [ref=e191]:
+              - heading "Tendencia" [level=3] [ref=e194]
+              - generic [ref=e197]:
+                - img [ref=e198]:
+                  - generic [ref=e203]:
+                    - generic [ref=e205]: dic 25
+                    - generic [ref=e207]: ene 26
+                  - generic [ref=e209]:
+                    - generic [ref=e211]: "0"
+                    - generic [ref=e213]: "500"
+                    - generic [ref=e215]: "1000"
+                    - generic [ref=e217]: "1500"
+                    - generic [ref=e219]: "2000"
+                - list [ref=e229]:
+                  - listitem [ref=e230]:
+                    - img [ref=e231]
+                    - text: Valor
+                  - listitem [ref=e233]:
+                    - img [ref=e234]
+                    - text: Meta
+                - generic:
+                  - generic:
+                    - paragraph: dic 25
+                    - list:
+                      - listitem: "Valor : 1315"
+                      - listitem: "Meta : 960"
+            - generic [ref=e236]:
+              - heading "Comparativa" [level=3] [ref=e239]
+              - img [ref=e243]:
+                - generic [ref=e248]:
+                  - generic [ref=e250]: dic 25
+                  - generic [ref=e252]: ene 26
+                - generic [ref=e254]:
+                  - generic [ref=e256]: "0"
+                  - generic [ref=e258]: "500"
+                  - generic [ref=e260]: "1000"
+                  - generic [ref=e262]: "1500"
+                  - generic [ref=e264]: "2000"
+                - generic [ref=e272]:
+                  - generic [ref=e273]: 1,315
+                  - generic [ref=e274]: 1,983
+          - generic [ref=e275]:
+            - heading "KPIs Disponibles" [level=3] [ref=e278]
+            - generic [ref=e280]:
+              - button "Cantidad de Ventas CANTIDAD_VENTAS units" [ref=e281] [cursor=pointer]:
+                - heading "Cantidad de Ventas" [level=3] [ref=e282]
+                - paragraph [ref=e283]: CANTIDAD_VENTAS
+                - generic [ref=e284]: units
+              - button "Costo de Adquisición COSTO_ADQUISICION currency" [ref=e285] [cursor=pointer]:
+                - heading "Costo de Adquisición" [level=3] [ref=e286]
+                - paragraph [ref=e287]: COSTO_ADQUISICION
+                - generic [ref=e288]: currency
+              - button "Disponibilidad DISPONIBILIDAD percentage" [ref=e289] [cursor=pointer]:
+                - heading "Disponibilidad" [level=3] [ref=e290]
+                - paragraph [ref=e291]: DISPONIBILIDAD
+                - generic [ref=e292]: percentage
+              - button "EBITDA EBITDA currency" [ref=e293] [cursor=pointer]:
+                - heading "EBITDA" [level=3] [ref=e294]
+                - paragraph [ref=e295]: EBITDA
+                - generic [ref=e296]: currency
+              - button "Facturación FACTURACION currency" [ref=e297] [cursor=pointer]:
+                - heading "Facturación" [level=3] [ref=e298]
+                - paragraph [ref=e299]: FACTURACION
+                - generic [ref=e300]: currency
+              - button "Leads Generados LEADS_GENERADOS units" [ref=e301] [cursor=pointer]:
+                - heading "Leads Generados" [level=3] [ref=e302]
+                - paragraph [ref=e303]: LEADS_GENERADOS
+                - generic [ref=e304]: units
+              - button "Margen Bruto MARGEN_BRUTO percentage" [ref=e305] [cursor=pointer]:
+                - heading "Margen Bruto" [level=3] [ref=e306]
+                - paragraph [ref=e307]: MARGEN_BRUTO
+                - generic [ref=e308]: percentage
+              - button "Margen Neto MARGEN_NETO percentage" [ref=e309] [cursor=pointer]:
+                - heading "Margen Neto" [level=3] [ref=e310]
+                - paragraph [ref=e311]: MARGEN_NETO
+                - generic [ref=e312]: percentage
+              - button "ROI Marketing ROI_MARKETING percentage" [ref=e313] [cursor=pointer]:
+                - heading "ROI Marketing" [level=3] [ref=e314]
+                - paragraph [ref=e315]: ROI_MARKETING
+                - generic [ref=e316]: percentage
+              - button "Rotación de Personal ROTACION_PERSONAL percentage" [ref=e317] [cursor=pointer]:
+                - heading "Rotación de Personal" [level=3] [ref=e318]
+                - paragraph [ref=e319]: ROTACION_PERSONAL
+                - generic [ref=e320]: percentage
+              - button "Satisfacción de Empleados SATISFACCION_EMPLEADOS score" [ref=e321] [cursor=pointer]:
+                - heading "Satisfacción de Empleados" [level=3] [ref=e322]
+                - paragraph [ref=e323]: SATISFACCION_EMPLEADOS
+                - generic [ref=e324]: score
+              - button "Tasa de Conversión TASA_CONVERSION percentage" [ref=e325] [cursor=pointer]:
+                - heading "Tasa de Conversión" [level=3] [ref=e326]
+                - paragraph [ref=e327]: TASA_CONVERSION
+                - generic [ref=e328]: percentage
+              - button "Tasa de Errores ERROR_RATE percentage" [ref=e329] [cursor=pointer]:
+                - heading "Tasa de Errores" [level=3] [ref=e330]
+                - paragraph [ref=e331]: ERROR_RATE
+                - generic [ref=e332]: percentage
+              - button "Ticket Promedio TICKET_PROMEDIO currency" [ref=e333] [cursor=pointer]:
+                - heading "Ticket Promedio" [level=3] [ref=e334]
+                - paragraph [ref=e335]: TICKET_PROMEDIO
+                - generic [ref=e336]: currency
+              - button "Tiempo de Respuesta TIEMPO_RESPUESTA seconds" [ref=e337] [cursor=pointer]:
+                - heading "Tiempo de Respuesta" [level=3] [ref=e338]
+                - paragraph [ref=e339]: TIEMPO_RESPUESTA
+                - generic [ref=e340]: seconds
+              - button "Ventas Netas VENTAS_NETAS currency" [ref=e341] [cursor=pointer]:
+                - heading "Ventas Netas" [level=3] [ref=e342]
+                - paragraph [ref=e343]: VENTAS_NETAS
+                - generic [ref=e344]: currency
+  - generic [ref=e345]: 1,983

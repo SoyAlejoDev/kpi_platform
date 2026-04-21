@@ -121,18 +121,29 @@ docker compose up -d
 4. **Verificar que todo funcione**
 ```bash
 # API: http://localhost:3000
-curl http://localhost:3000/api/v1/health
+curl http://localhost:3000/health
 
 # Frontend: http://localhost:5173
 # Metabase: http://localhost:3001
 ```
 
-> **Nota**: El frontend puede correr fuera de Docker para desarrollo con hot-reload:
-> ```bash
-> cd frontend
-> npm install
-> npm run dev
-> ```
+### 🔧 ¿Problemas con la base de datos vacía?
+
+Si ves que no hay datos, inicializala manualmente:
+
+```bash
+# Copiar schema y seed a la carpeta de init
+mkdir -p database/init
+cp database/schema.sql database/init/
+cp database/seed.sql database/init/
+
+# O ejecutar manualmente en el contenedor
+docker exec -i kpi-postgres psql -U kpi_user -d kpi_platform < database/schema.sql
+docker exec -i kpi-postgres psql -U kpi_user -d kpi_platform < database/seed.sql
+
+# Verificar datos
+docker exec kpi-postgres psql -U kpi_user -d kpi_platform -c "SELECT COUNT(*) FROM fact_kpi"
+```
 
 ### Credenciales por defecto
 - **Email:** admin@kpiplatform.com
@@ -232,7 +243,181 @@ docker compose down
 docker compose restart
 ```
 
-## 📊 Características
+### Solución de problemas
+
+#### Ver logs en tiempo real
+```bash
+docker compose logs -f          # Todos los servicios
+docker compose logs -f api     # Solo API
+docker compose logs -f etl     # Solo ETL
+```
+
+#### Reiniciar un servicio específico
+```bash
+docker compose restart api
+docker compose restart frontend
+```
+
+#### Ver dati en la base de datos
+```bash
+# VerificarKPIs
+docker exec kpi-postgres psql -U kpi_user -d kpi_platform -c "SELECT COUNT(*) FROM kpi_definicion"
+
+# Verificar valores
+docker exec kpi-postgres psql -U kpi_user -d kpi_platform -c "SELECT COUNT(*) FROM fact_kpi"
+```
+
+#### Errores comunes
+
+| Error | Solución |
+|-------|----------|
+| "Token requerido" | Hacer login primero en el frontend |
+| "Endpoint no encontrado" | Verificar que el endpoint sea `/health` no `/api/v1/health` |
+| "Connection refused" | Verificar que PostgreSQL esté corriendo: `docker compose ps` |
+
+## 🚀 Desarrollo Local (Sin Docker)
+
+### Prerrequisitos
+
+| Componente | Versión mínima |
+|-----------|----------------|
+| Node.js | 18+ |
+| PostgreSQL | 15+ |
+| Python | 3.10+ |
+| npm | 9+ |
+
+### Pasos
+
+#### 1. Base de datos PostgreSQL
+
+```bash
+# Instalar PostgreSQL (macOS)
+brew install postgresql@15
+brew services start postgresql@15
+
+# Instalar PostgreSQL (Ubuntu/Debian)
+sudo apt update
+sudo apt install postgresql postgresql-contrib
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
+# Crear la base de datos
+createdb kpi_platform
+
+# O desde psql
+sudo -u postgres createdb kpi_platform
+```
+
+#### 2. API Backend
+
+```bash
+cd api
+
+# Instalar dependencias
+npm install
+
+# Crear archivo .env
+cat > .env << EOF
+NODE_ENV=development
+PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=$(whoami)
+DB_PASSWORD=kpi_pass
+DB_NAME=kpi_platform
+JWT_SECRET=tu-jwt-secret-minimo-32-caracteres
+REFRESH_TOKEN_SECRET=tu-refresh-secret-minimo-32-caracteres
+CORS_ORIGIN=http://localhost:5173
+EOF
+
+# Ejecutar schema y seed
+psql -d kpi_platform -f ../database/schema.sql
+psql -d kpi_platform -f ../database/seed.sql
+
+# Iniciar en desarrollo
+npm run dev
+```
+
+La API estará disponible en `http://localhost:3000`
+
+#### 3. Frontend (React)
+
+```bash
+cd frontend
+
+# Instalar dependencias
+npm install
+
+# Crear archivo .env
+cat > .env << EOF
+VITE_API_URL=http://localhost:3000/api/v1
+EOF
+
+# Iniciar en desarrollo (con hot-reload)
+npm run dev
+```
+
+El frontend estará disponible en `http://localhost:5173`
+
+#### 4. ETL (Python) - Opcional
+
+```bash
+cd etl
+
+# Crear entorno virtual
+python -m venv venv
+source venv/bin/activate  # Linux/macOS
+# venv\Scripts\activate  # Windows
+
+# Instalar dependencias
+pip install -r requirements.txt
+
+# Crear archivo .env
+cat > .env << EOF
+DB_CONNECTION_STRING=postgresql://user:password@localhost:5432/kpi_platform
+LOG_LEVEL=INFO
+EOF
+
+# Ejecutar pipeline (ejemplo)
+python -m src.main
+```
+
+### Comandos útiles
+
+```bash
+# API
+cd api
+npm run dev      # Desarrollo con hot-reload
+npm run build    # Compilar a JavaScript
+npm run test    # Tests
+
+# Frontend
+cd frontend
+npm run dev     # Desarrollo con hot-reload
+npm run build   # Build de producción
+npm run test   # Tests
+
+# Base de datos
+psql -d kpi_platform -c "SELECT * FROM kpi_definicion LIMIT 5"
+```
+
+### Puertos por defecto
+
+| Servicio | Puerto |
+|----------|--------|
+| API | 3000 |
+| Frontend | 5173 |
+| PostgreSQL | 5432 |
+| Metabase | 3001 |
+
+### 🆘 Solución de problemas local
+
+| Problema | Solución |
+|----------|---------|
+| "Role does not exist" | Crear el usuario: `createuser -s user` o `CREATE USER user WITH SUPERUSER;` |
+| "Database does not exist" | `createdb kpi_platform` |
+| "Permission denied" | Dar permisos: `GRANT ALL ON DATABASE kpi_platform TO user;` |
+| "Connection refused" | Verificar PostgreSQL corriendo: `pg_isready` o `sudo systemctl status postgresql` |
 
 - ✅ Autenticación JWT con refresh tokens
 - ✅ Dashboard interactivo con gráficos
